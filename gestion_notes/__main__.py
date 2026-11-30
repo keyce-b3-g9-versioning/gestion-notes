@@ -16,7 +16,7 @@ def main(argv=None):
     lignes = classer(lire_csv(args.fichier))
     for rang, nom, moy in lignes:
         statut = "Admis" if admis(moy) else "Ajourné"
-        print(f"{rang:>3} {nom:<12} {moy:6.2f} {mention(moy)} {statut}")
+        print(f"{rang:>3}  {nom:<12}  {moy:6.2f}  {mention(moy):<10}  ({statut})")
     if args.export:
         exporter_csv(lignes, args.export)
         print(f"Classement exporté dans {args.export}")
