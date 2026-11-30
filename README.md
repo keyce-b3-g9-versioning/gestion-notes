@@ -42,3 +42,27 @@ ruff check .
 1. Complétez `EQUIPE.md`.
 2. Créez les labels, milestones et issues : `python outils/initialiser_github.py --repo <organisation>/<depot>`.
 3. Lisez l'énoncé du TP : les règles de branches, de commits et de revue y sont décrites.
+
+## Option de tri
+
+```bash
+python -m gestion_notes donnees/exemple.csv --tri nom
+```
+
+Par défaut, le classement est affiché par moyenne (`--tri moyenne`). Avec `--tri nom`, les lignes sont affichées par ordre alphabétique et gardent leur rang.
+
+## Site du projet
+
+https://keyce-b3-g9-versioning.github.io/gestion-notes/
+
+## Installation sous PowerShell
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -e ".[dev]"
+```
+
+## Contribuer
+
+Les règles de branches, de commits et de revue sont dans `CONTRIBUTING.md`.
