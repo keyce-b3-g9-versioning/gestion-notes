@@ -1,0 +1,39 @@
+#!/bin/sh
+# Refuse un commit qui contient une clé privée, un fichier .env
+# ou un fichier de plus de 5 Mo.
+
+limite=$((5 * 1024 * 1024))
+erreur=0
+
+fichiers=$(git diff --cached --name-only --diff-filter=ACMR)
+[ -z "$fichiers" ] && exit 0
+
+for f in $fichiers; do
+  nom=$(basename "$f")
+
+  # 1. Fichiers .env (.env, .env.local, prod.env...), sauf les modèles
+  case "$nom" in
+    .env.example|.env.sample|.env.template) ;;
+    .env|.env.*|*.env)
+      echo "ERREUR pre-commit : fichier d'environnement interdit : $f" >&2
+      erreur=1 ;;
+  esac
+
+  # 2. Taille (version indexée, pas celle du disque)
+  taille=$(git cat-file -s ":$f" 2>/dev/null || echo 0)
+  if [ "$taille" -gt "$limite" ]; then
+    echo "ERREUR pre-commit : $f fait $taille octets (limite 5 Mo)" >&2
+    erreur=1
+  fi
+
+  # 3. Clé privée dans le contenu indexé
+  if git show ":$f" 2>/dev/null | grep -Eq -- "-----BEGIN ([A-Z]+ )?PRIVATE KEY-----"; then
+    echo "ERREUR pre-commit : clé privée détectée dans $f" >&2
+    erreur=1
+  fi
+done
+
+if [ "$erreur" -ne 0 ]; then
+  echo "Commit refusé. Retirez le fichier avec : git restore --staged <fichier>" >&2
+fi
+exit $erreur
