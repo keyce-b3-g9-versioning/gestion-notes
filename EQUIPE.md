@@ -7,3 +7,4 @@ Complétez une ligne par membre. Le login GitHub doit être celui qui apparaît 
 |Jepang William  |Willoxw |Data Engineering |#7 Export JSON, #8 Statistiques, #15 Wiki|
 | Loueyagba Brian | kalashmdg | IABD | #5 Admis / Ajourné dans la CLI, #14 Site GitHub Pages |
 |Noubibou Luciano | luciano-237 | IABD | Code : #3 moyenne pondérée ; organisation : #10 fichiers d'organisation |
+|OLEMBE Alexandra | alexdm383 | IABD | Code : #1 moyenne d'une liste vide ; organisation : #12 intégration continue (CI) |
