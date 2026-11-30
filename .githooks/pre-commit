@@ -5,8 +5,14 @@
 limite=$((5 * 1024 * 1024))
 erreur=0
 
-fichiers=$(git diff --cached --name-only --diff-filter=ACMR)
+# core.quotePath=false : noms accentués écrits tels quels (sinon "cl\303\251")
+fichiers=$(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR)
 [ -z "$fichiers" ] && exit 0
+
+# Découper la liste uniquement sur les retours à la ligne :
+# un nom avec espace (« gros fichier.bin ») reste un seul fichier.
+IFS='
+'
 
 for f in $fichiers; do
   nom=$(basename "$f")
