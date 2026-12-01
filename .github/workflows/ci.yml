@@ -1,0 +1,58 @@
+# Intégration continue : vérifie chaque pull request vers develop ou main.
+# Le nom du job ("ci") est celui qu'Evelyne choisira comme check obligatoire
+# dans les rulesets : ne pas le renommer ensuite.
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+
+# Permissions minimales : le workflow lit le code et ne modifie rien.
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: ci
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code avec tout l'historique
+        # fetch-depth: 0 récupère tout l'historique, pas seulement le dernier
+        # commit : il en faudra l'intégralité pour lister les commits de la PR.
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Installer Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Installer le projet et les outils
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e . pytest ruff
+
+      - name: Lint (ruff)
+        run: ruff check .
+
+      - name: Tests (pytest)
+        run: pytest -q
+
+      - name: Vérifier les messages de commit de la PR
+        # Les empreintes passent par des variables d'environnement, pas
+        # directement dans le script : pratique recommandée contre l'injection.
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          status=0
+          for sha in $(git rev-list --no-merges "$BASE..$HEAD"); do
+            git log -1 --format=%B "$sha" > "$RUNNER_TEMP/message.txt"
+            # On réutilise le hook de l'équipe : une seule règle, au même endroit.
+            if ! sh .githooks/commit-msg "$RUNNER_TEMP/message.txt"; then
+              echo "::error::Commit ${sha:0:7} : message non conforme à Conventional Commits"
+              status=1
+            fi
+          done
+          exit $status
