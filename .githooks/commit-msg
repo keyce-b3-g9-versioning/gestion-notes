@@ -1,0 +1,25 @@
+#!/bin/sh
+# Refuse un message de commit qui ne suit pas Conventional Commits.
+# Format : type(portée optionnelle)!: description
+# Utilisation manuelle (CI) : sh .githooks/commit-msg fichier_message
+
+fichier="$1"
+premiere_ligne=$(head -n 1 "$fichier")
+
+# Messages générés par Git : on les laisse passer
+case "$premiere_ligne" in
+  Merge\ *|Revert\ *|fixup!\ *|squash!\ *) exit 0 ;;
+esac
+
+types="feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert"
+motif="^($types)(\([a-z0-9._-]+\))?!?: .+"
+
+if ! printf '%s\n' "$premiere_ligne" | grep -Eq "$motif"; then
+  echo "ERREUR commit-msg : message refusé (Conventional Commits non respecté)." >&2
+  echo "  Reçu   : $premiere_ligne" >&2
+  echo "  Attendu: type(portée): description" >&2
+  echo "  Types  : feat fix docs style refactor perf test build ci chore revert" >&2
+  echo "  Exemple: fix(classement): ex aequo par ordre alphabétique" >&2
+  exit 1
+fi
+exit 0
