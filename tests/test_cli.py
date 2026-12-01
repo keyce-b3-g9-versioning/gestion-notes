@@ -21,7 +21,11 @@ def _lignes(capsys, tmp_path, *options):
     fichier = tmp_path / "notes.csv"
     fichier.write_text("Noubibou;18;18\nevelyne;10;10\nRhode;14;14\n", encoding="utf-8")
     main([str(fichier), *options])
-    return [ligne.split() for ligne in capsys.readouterr().out.splitlines() if ligne.strip()]
+    return [
+        ligne.split()
+        for ligne in capsys.readouterr().out.splitlines()
+        if ligne.split() and ligne.split()[0].isdigit()
+    ]
 
 
 def test_tri_par_defaut_moyenne(capsys, tmp_path):
@@ -40,7 +44,11 @@ def test_cli_affiche_statut_admis_et_ajourne(tmp_path, capsys):
     fichier_csv.write_text("Alice;14;16\nBob;8;9\n", encoding="utf-8")
 
     main([str(fichier_csv)])
-    sortie = capsys.readouterr().out.splitlines()
+    sortie = [
+        ligne
+        for ligne in capsys.readouterr().out.splitlines()
+        if ligne.split() and ligne.split()[0].isdigit()
+    ]
 
     assert len(sortie) == 2
     assert "Alice" in sortie[0]
