@@ -15,7 +15,6 @@ def test_main_exports_json(tmp_path, capsys):
         {"rang": 2, "nom": "Awa", "moyenne": 11.0, "mention": "Passable"},
     ]
     assert "Classement JSON exporté" in capsys.readouterr().out
-from gestion_notes.__main__ import main
 
 
 def _lignes(capsys, tmp_path, *options):
