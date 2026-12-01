@@ -20,6 +20,7 @@ Configurez votre identité avec **votre** compte GitHub : `git config user.name`
 
 ## Messages de commit (Conventional Commits)
 Format : `type(portée): description`, par exemple `feat(notes): moyenne pondérée`.
+La portée s'écrit en minuscules, sans accent ni espace (nom du module : `notes`, `cli`, `classement`, `hooks`) ; le hook `commit-msg` refuse sinon.
 Types : `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, `ci`.
 Un commit = une modification logique.
 
