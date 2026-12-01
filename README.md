@@ -51,10 +51,6 @@ python -m gestion_notes donnees/exemple.csv --tri nom
 
 Par défaut, le classement est affiché par moyenne (`--tri moyenne`). Avec `--tri nom`, les lignes sont affichées par ordre alphabétique et gardent leur rang.
 
-## Site du projet
-
-https://keyce-b3-g9-versioning.github.io/gestion-notes/
-
 ## Installation sous PowerShell
 
 ```powershell
@@ -66,3 +62,7 @@ pip install -e ".[dev]"
 ## Contribuer
 
 Les règles de branches, de commits et de revue sont dans `CONTRIBUTING.md`.
+
+## Site GitHub Pages
+
+Le site du projet est publié sur GitHub Pages : [https://keyce-b3-g9-versioning.github.io/gestion-notes/](https://keyce-b3-g9-versioning.github.io/gestion-notes/)
