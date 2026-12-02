@@ -1,3 +1,5 @@
+import json
+
 from outils.triage_ia import construire_commentaire, construire_prompt, extraire_label
 
 
@@ -13,6 +15,17 @@ def test_label_en_majuscules_accepte():
 
 def test_label_inconnu_refuse():
     assert extraire_label('{"label": "urgent", "raison": "x"}') == (None, None)
+
+
+def test_labels_de_la_convention_de_l_equipe():
+    assert extraire_label('{"label": "feature", "raison": "x"}')[0] == "feature"
+    assert extraire_label('{"label": "docs", "raison": "x"}')[0] == "docs"
+    assert extraire_label('{"label": "enhancement", "raison": "x"}') == (None, None)
+
+
+def test_raison_sur_une_seule_ligne():
+    reponse = json.dumps({"label": "bug", "raison": "Ligne 1.\n\n# Titre\nLigne 2."})
+    assert extraire_label(reponse)[1] == "Ligne 1. # Titre Ligne 2."
 
 
 def test_reponse_qui_n_est_pas_du_json():
