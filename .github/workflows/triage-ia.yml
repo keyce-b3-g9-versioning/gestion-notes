@@ -1,0 +1,71 @@
+# Triage des nouvelles issues par un modèle d'IA open source (issue #16, bonus).
+# Qwen2.5 (licence Apache-2.0) tourne dans la machine GitHub Actions grâce à
+# Ollama (licence MIT) : gratuit, sans clé d'API, le texte n'est envoyé à aucun tiers.
+# Le modèle PROPOSE un label ; outils/triage_ia.py ne garde que les labels autorisés.
+name: Triage IA
+
+on:
+  issues:
+    types: [opened]
+
+# Lire le code, écrire sur les issues : rien d'autre.
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  triage:
+    name: triage
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OLLAMA_VERSION: v0.40.19
+      OLLAMA_SHA256: 8eb99f9dd91c82f4c51a2c891415bfbdf07bd43f627d82514c47dfd613d2070f
+      MODELE_IA: qwen2.5:1.5b
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Installer Ollama (version épinglée, empreinte vérifiée)
+        run: |
+          archive="$RUNNER_TEMP/ollama.tar.zst"
+          curl -fsSL -o "$archive" \
+            "https://github.com/ollama/ollama/releases/download/$OLLAMA_VERSION/ollama-linux-amd64.tar.zst"
+          echo "$OLLAMA_SHA256  $archive" | sha256sum -c -
+          zstd -d < "$archive" | sudo tar -xf - -C /usr/local
+          ollama --version
+
+      - name: Démarrer Ollama et télécharger Qwen2.5
+        run: |
+          ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:11434/api/version > /dev/null && break
+            sleep 1
+          done
+          ollama pull "$MODELE_IA"
+
+      - name: Demander un label au modèle
+        id: triage
+        # Titre et texte passent par des variables d'environnement, jamais
+        # directement dans le script : protection contre l'injection.
+        env:
+          TITRE_ISSUE: ${{ github.event.issue.title }}
+          CORPS_ISSUE: ${{ github.event.issue.body }}
+          FICHIER_COMMENTAIRE: ${{ runner.temp }}/commentaire.md
+        run: python3 outils/triage_ia.py
+
+      - name: Poser le label proposé
+        if: steps.triage.outputs.label != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMERO: ${{ github.event.issue.number }}
+          LABEL: ${{ steps.triage.outputs.label }}
+        run: gh issue edit "$NUMERO" --repo "$GITHUB_REPOSITORY" --add-label "$LABEL"
+
+      - name: Expliquer la proposition en commentaire
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMERO: ${{ github.event.issue.number }}
+        run: >-
+          gh issue comment "$NUMERO" --repo "$GITHUB_REPOSITORY"
+          --body-file "$RUNNER_TEMP/commentaire.md"
