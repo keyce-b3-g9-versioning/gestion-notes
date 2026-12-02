@@ -43,7 +43,8 @@ def extraire_label(reponse):
     label = str(donnees.get("label", "")).strip().lower()
     if label not in LABELS_AUTORISES:
         return None, None
-    raison = str(donnees.get("raison", "")).strip()[:300]
+        # Une seule ligne : un retour à la ligne sortirait de la citation « > ».
+    raison = " ".join(str(donnees.get("raison", "")).split())[:300]
     return label, raison
 
 
@@ -51,11 +52,11 @@ def construire_commentaire(label, raison):
     """Texte du commentaire posté sur l'issue."""
     if label is None:
         return (
-            f"🤖 **Triage automatique ({MODELE})** : pas de proposition fiable. "
+            f" **Triage automatique ({MODELE})** : pas de proposition fiable. "
             "Un membre de l'équipe choisira le label."
         )
     return (
-        f"🤖 **Triage automatique ({MODELE})** : label proposé `{label}`.\n\n"
+        f" **Triage automatique ({MODELE})** : label proposé `{label}`.\n\n"
         f"> {raison}\n\n"
         "_Proposition d'un modèle d'IA, à vérifier : un membre de l'équipe peut "
         "changer le label._"
