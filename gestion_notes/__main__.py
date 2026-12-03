@@ -22,7 +22,10 @@ def main(argv=None):
     parser.add_argument("--json", metavar="FICHIER", help="exporter le classement en JSON")
     args = parser.parse_args(argv)
 
-    etudiants = lire_csv(args.fichier)
+    try:
+        etudiants = lire_csv(args.fichier)
+    except ValueError as erreur:
+        sys.exit(f"Erreur : {erreur}")
     sans_notes = [nom for nom, notes in etudiants.items() if not notes]
     for nom in sans_notes:
         print(f"Attention : {nom} n'a aucune note, il est exclu du classement.", file=sys.stderr)
